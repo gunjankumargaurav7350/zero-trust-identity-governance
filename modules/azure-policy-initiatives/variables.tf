@@ -1,4 +1,5 @@
-variable "subscription_id" {
-  description = "The target Azure subscription ID"
-  type        = string
+variable "subscription_ids" {
+  description = "Target Azure subscription IDs to assign policies using for_each"
+  type        = list(string)
+  default     = []
 }
