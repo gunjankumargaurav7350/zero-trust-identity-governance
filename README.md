@@ -9,6 +9,46 @@ Production-hardened **Zero-Trust Security & Governance Framework** for Microsoft
 
 ---
 
+## Step-by-Step Execution Guide
+
+### Prerequisites
+- **Terraform** `>= 1.5.0`
+- **Azure CLI** (`az`) logged into a tenant with Policy & Entra ID PIM permissions
+- **PowerShell** `7+` / `5.1` for [scripts/audit-pim-elevations.ps1](./scripts/audit-pim-elevations.ps1)
+
+### Execution Steps
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/zero-trust-identity-governance.git
+   cd zero-trust-identity-governance
+   ```
+2. **Authenticate with Azure CLI**
+   ```bash
+   az login
+   az account set --subscription "<SUBSCRIPTION_ID>"
+   ```
+3. **Configure Parent `for_each` maps in `terraform.tfvars`**
+   Review [variables.tf](./variables.tf) and define `governance_baselines` (policy subscription batches) and `pim_role_batches` (eligible role assignments) for your tenant.
+4. **Format, initialize, and validate Parent + Child modules**
+   ```bash
+   terraform fmt -check -recursive
+   terraform init -backend=false
+   terraform validate
+   ```
+5. **Plan and apply Zero-Trust governance policies & PIM roles**
+   ```bash
+   terraform plan -out=tfplan
+   terraform apply tfplan
+   ```
+6. **Audit active PIM elevations**
+   ```powershell
+   ./scripts/audit-pim-elevations.ps1
+   ```
+7. **CI/CD & Cleanup**
+   - Automated checks run in [.github/workflows/terraform-ci-cd.yml](./.github/workflows/terraform-ci-cd.yml) and [azure-pipelines.yml](./azure-pipelines.yml).
+   - Remove test assignments: `terraform destroy`.
+---
+
 ## ? Zero-Trust Architecture Matrix
 
 ```
