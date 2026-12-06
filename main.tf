@@ -12,20 +12,18 @@ provider "azurerm" {
   features {}
 }
 
-# -------------------------------------------------------------------------------------------------
-# Modular Azure Policy Initiatives for Zero Trust Governance
-# -------------------------------------------------------------------------------------------------
+# Modular Azure Policy Initiatives evaluated via for_each + map
 module "policy_initiatives" {
-  source = "./modules/azure-policy-initiatives"
+  source   = "./modules/azure-policy-initiatives"
+  for_each = var.governance_baselines
 
-  subscription_ids = var.target_subscription_ids
+  subscription_ids = each.value.subscription_ids
 }
 
-# -------------------------------------------------------------------------------------------------
-# Modular Entra ID Privileged Identity Management (PIM) using for_each
-# -------------------------------------------------------------------------------------------------
+# Modular Entra ID Privileged Identity Management (PIM) evaluated via for_each + map
 module "entra_pim" {
-  source = "./modules/entra-pim"
+  source   = "./modules/entra-pim"
+  for_each = var.pim_role_batches
 
-  eligible_roles = var.pim_eligible_roles
+  eligible_roles = each.value.eligible_roles
 }
